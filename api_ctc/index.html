@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Speech to Text Tester</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            font-size: 16px;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(145deg, #f8f9fb, #e1e8f0);
+            color: #1f2a37;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15);
+            width: min(640px, 94vw);
+            padding: 32px;
+        }
+
+        .card h1 {
+            font-size: 1.8rem;
+            margin: 0 0 0.75rem;
+            color: #111827;
+        }
+
+        .card p {
+            margin: 0 0 1.5rem;
+            color: #4b5563;
+        }
+
+        .section {
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section h2 {
+            margin: 0 0 0.5rem;
+            font-size: 1.1rem;
+            color: #0f172a;
+        }
+
+        .upload-area {
+            border: 2px dashed #cbd5f5;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            background-color: #f8fbff;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .upload-area.dragover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0.85rem 1.4rem;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: #fff;
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        .status {
+            margin-top: 10px;
+            font-size: 0.95rem;
+            color: #374151;
+        }
+
+        .result {
+            border-radius: 12px;
+            padding: 16px;
+            background: #0f172a;
+            color: #f3f4f6;
+            white-space: pre-wrap;
+            word-break: break-word;
+            min-height: 96px;
+        }
+
+        .mic-toggle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #fff;
+            font-size: 1.4rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 15px 30px rgba(220, 38, 38, 0.35);
+            transition: transform 0.15s ease, background 0.2s ease;
+        }
+
+        .mic-toggle.recording {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            box-shadow: 0 15px 30px rgba(34, 197, 94, 0.35);
+        }
+
+        .mic-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .card {
+                padding: 24px;
+            }
+            .mic-row {
+                flex-direction: column;
+            }
+            .mic-toggle {
+                width: 64px;
+                height: 64px;
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="card">
+    <h1>Speech to Text Playground</h1>
+    <p>Upload an audio file or record live speech. We will send it to the `/transcribe` API and display the transcript here.</p>
+
+    <section class="section">
+        <h2>Upload audio</h2>
+        <div id="uploadArea" class="upload-area">
+            <p>Drag & drop audio here or click to browse</p>
+            <button id="browseBtn" class="btn btn-secondary" type="button">Choose file</button>
+            <input id="fileInput" type="file" accept="audio/*" />
+        </div>
+        <button id="uploadBtn" class="btn btn-primary" type="button" disabled>Send to API</button>
+        <div id="uploadStatus" class="status"></div>
+    </section>
+
+    <section class="section">
+        <h2>Record live</h2>
+        <div class="mic-row">
+            <button id="micButton" class="mic-toggle" type="button" title="Toggle recording">
+                🎙️
+            </button>
+            <div>
+                <div id="recordStatus" class="status">Tap the mic to start recording.</div>
+                <button id="sendRecordingBtn" class="btn btn-primary" type="button" disabled>Send recording</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Transcript</h2>
+        <div id="result" class="result" aria-live="polite">Awaiting transcription...</div>
+    </section>
+</main>
+
+<script>
+    const API_URL = "http://172.18.69.14/transcribe";
+    const params = { language: "te", decoder: "ctc" };
+
+    const uploadArea = document.getElementById("uploadArea");
+    const browseBtn = document.getElementById("browseBtn");
+    const fileInput = document.getElementById("fileInput");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const uploadStatus = document.getElementById("uploadStatus");
+
+    const micButton = document.getElementById("micButton");
+    const recordStatus = document.getElementById("recordStatus");
+    const sendRecordingBtn = document.getElementById("sendRecordingBtn");
+
+    const resultBox = document.getElementById("result");
+
+    let selectedFile = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    const setResult = (text, isError = false) => {
+        resultBox.style.background = isError ? "#7f1d1d" : "#0f172a";
+        resultBox.textContent = text;
+    };
+
+    const setStatus = (el, message) => {
+        el.textContent = message;
+    };
+
+    const buildUrl = () => {
+        const search = new URLSearchParams(params);
+        return `${API_URL}?${search}`;
+    };
+
+    const sendToApi = async (blob, filename) => {
+        uploadBtn.disabled = true;
+        sendRecordingBtn.disabled = true;
+        setStatus(uploadStatus, "Sending...");
+        setStatus(recordStatus, "Sending...");
+
+        try {
+            const formData = new FormData();
+            formData.append("audio", blob, filename);
+
+            const response = await fetch(buildUrl(), {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                const text = await response.text();
+                throw new Error(`API error (${response.status}): ${text}`);
+            }
+
+            const data = await response.json();
+            setResult(JSON.stringify(data, null, 2));
+            setStatus(uploadStatus, "Completed");
+            setStatus(recordStatus, "Completed");
+        } catch (error) {
+            console.error(error);
+            setResult(error.message, true);
+            setStatus(uploadStatus, "Failed");
+            setStatus(recordStatus, "Failed");
+        } finally {
+            uploadBtn.disabled = !selectedFile;
+            sendRecordingBtn.disabled = recordedChunks.length === 0;
+        }
+    };
+
+    browseBtn.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", () => {
+        selectedFile = fileInput.files[0] ?? null;
+        uploadBtn.disabled = !selectedFile;
+        setStatus(uploadStatus, selectedFile ? `Ready: ${selectedFile.name}` : "No file selected");
+    });
+
+    uploadArea.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        uploadArea.classList.add("dragover");
+    });
+
+    uploadArea.addEventListener("dragleave", () => uploadArea.classList.remove("dragover"));
+
+    uploadArea.addEventListener("drop", (event) => {
+        event.preventDefault();
+        uploadArea.classList.remove("dragover");
+        if (event.dataTransfer.files.length > 0) {
+            selectedFile = event.dataTransfer.files[0];
+            fileInput.files = event.dataTransfer.files;
+            uploadBtn.disabled = false;
+            setStatus(uploadStatus, `Ready: ${selectedFile.name}`);
+        }
+    });
+
+    uploadBtn.addEventListener("click", async () => {
+        if (!selectedFile) return;
+        setStatus(uploadStatus, "Uploading...");
+        await sendToApi(selectedFile, selectedFile.name);
+    });
+
+    const requestMicrophone = async () => {
+        if (!navigator.mediaDevices?.getUserMedia) {
+            throw new Error("Microphone access is not supported in this browser.");
+        }
+        return navigator.mediaDevices.getUserMedia({ audio: true });
+    };
+
+    micButton.addEventListener("click", async () => {
+        if (mediaRecorder?.state === "recording") {
+            mediaRecorder.stop();
+            return;
+        }
+
+        try {
+            const stream = await requestMicrophone();
+            recordedChunks = [];
+            mediaRecorder = new MediaRecorder(stream);
+
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    recordedChunks.push(event.data);
+                }
+            };
+
+            mediaRecorder.onstop = () => {
+                stream.getTracks().forEach((track) => track.stop());
+                sendRecordingBtn.disabled = recordedChunks.length === 0;
+                setStatus(recordStatus, recordedChunks.length ? "Recording ready. Send it!" : "Recording failed.");
+                micButton.classList.remove("recording");
+            };
+
+            mediaRecorder.start();
+            micButton.classList.add("recording");
+            recordStatus.textContent = "Recording... tap again to stop.";
+        } catch (error) {
+            console.error(error);
+            setStatus(recordStatus, error.message);
+        }
+    });
+
+    sendRecordingBtn.addEventListener("click", async () => {
+        if (!recordedChunks.length) return;
+        const blob = new Blob(recordedChunks, { type: "audio/webm" });
+        setStatus(recordStatus, "Uploading recording...");
+        await sendToApi(blob, "recording.webm");
+    });
+</script>
+</body>
+</html>
+

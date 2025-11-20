@@ -1,0 +1,240 @@
+:root {
+    color-scheme: light dark;
+    font-size: 16px;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(145deg, #f8f9fb, #e1e8f0);
+    color: #1f2a37;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+.card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    width: min(900px, 95vw);
+    max-height: 98vh;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    margin: 0 auto;
+}
+
+.card h1 {
+    font-size: 1.4rem;
+    margin: 0 0 10px;
+    color: #111827;
+}
+
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+    overflow: hidden;
+    max-width: 100%;
+}
+
+.section {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.section h2 {
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+    color: #0f172a;
+    font-weight: 600;
+}
+
+.result-section {
+    grid-column: 1 / -1;
+    max-height: 200px;
+}
+
+.upload-area {
+    border: 2px dashed #cbd5f5;
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+    background-color: #f8fbff;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+    font-size: 0.85rem;
+}
+
+.upload-area.dragover {
+    border-color: #3b82f6;
+    background-color: #eff6ff;
+}
+
+.upload-area p {
+    margin: 0 0 8px;
+    font-size: 0.85rem;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.btn-secondary {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.status {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: #374151;
+}
+
+.result {
+    border-radius: 8px;
+    padding: 12px;
+    background: #0f172a;
+    color: #f3f4f6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.85rem;
+    overflow-y: auto;
+    flex: 1;
+    max-height: 180px;
+}
+
+.mic-toggle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff;
+    font-size: 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.3);
+    transition: transform 0.15s ease, background 0.2s ease;
+    margin: 0 auto 10px;
+}
+
+.mic-toggle:hover {
+    transform: scale(1.05);
+}
+
+.mic-toggle.recording {
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+}
+
+.waveform-container {
+    width: 100%;
+    height: 70px;
+    margin: 8px 0;
+    background: #f8f9fb;
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.waveform {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.wave-bar {
+    width: 4px;
+    background: linear-gradient(to top, #3b82f6, #60a5fa);
+    border-radius: 2px;
+    transition: height 0.1s ease-out;
+    min-height: 4px;
+}
+
+.wave-bar.silent {
+    height: 4px !important;
+    background: #d1d5db;
+}
+
+.mic-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.mic-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    flex: 1;
+}
+
+.upload-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    justify-content: center;
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .card {
+        max-height: 95vh;
+    }
+    
+    .result-section {
+        max-height: 150px;
+    }
+}
